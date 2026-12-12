@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 星光手势交互圣诞树 · 3D Holiday Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- Hidden webcam video element for MediaPipe -->
+    <video id="webcam-video" autoplay playsinline muted></video>
+
+    <!-- Hidden file inputs -->
+    <input
+      id="photo-file-input"
+      type="file"
+      accept="image/*"
+      multiple
+      hidden
+    />
+    <input
+      id="music-file-input"
+      type="file"
+      accept="audio/*"
+      hidden
+    />
+
+    <!-- Fullscreen Drag-and-Drop Photo Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-box">
+        <div class="drop-icon">🖼️</div>
+        <div class="drop-title">松开鼠标，将照片化作发光拍立得挂上圣诞树</div>
+        <div class="drop-sub">支持一次拖入多张 JPG / PNG / WebP 图片</div>
+      </div>
+    </div>
+
+    <!-- Main UI Layer -->
+    <div id="ui-layer" class="ui-layer">
+      <!-- Top Left Compact Utility Strip -->
+      <div class="top-left-bar">
+        <div class="status-pill" id="mode-pill">
+          <span class="status-dot"></span>
+          <span id="mode-pill-text">圣诞树形态</span>
+        </div>
+        <button class="icon-btn" id="btn-guide" title="手势与操作图鉴">
+          <span>?</span>
+        </button>
+        <button class="icon-btn" id="btn-zen" title="纯净观赏模式 (快捷键 H)">
+          <span>👁</span>
+        </button>
+      </div>
+
+      <!-- Top Center Editable Hero Header -->
+      <header class="hero-header" id="hero-header">
+        <div class="hero-title-row">
+          <h1 id="hero-title" class="hero-title">MERRY CHRISTMAS</h1>
+          <button
+            class="hero-edit-btn"
+            id="btn-edit-text"
+            title="自定义标题与圣诞祝福语"
+          >
+            ✎
+          </button>
+        </div>
+        <p id="hero-subtitle" class="hero-subtitle">
+          星光流转 · 隔空挥手，点亮属于你的冬日魔法
+        </p>
+      </header>
+
+      <!-- Top Right AI Gesture HUD Card -->
+      <aside class="gesture-hud" id="gesture-hud">
+        <div class="hud-header">
+          <div class="hud-title-wrap">
+            <span class="hud-live-dot" id="camera-dot"></span>
+            <span class="hud-title">AI 手势追踪</span>
+          </div>
+          <div class="hud-actions">
+            <button class="hud-cam-btn" id="btn-camera">开启摄像头</button>
+            <button
+              class="hud-collapse-btn"
+              id="btn-hud-collapse"
+              title="折叠/展开手势浮窗"
+            >
+              −
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-body" id="hud-body">
+          <div class="hud-video-frame">
+            <canvas id="hud-canvas" width="320" height="220"></canvas>
+            <div class="hud-video-placeholder" id="hud-placeholder">
+              <div class="placeholder-icon">🖐️</div>
+              <div class="placeholder-text" id="hud-status-text">
+                点击「开启摄像头」体验隔空交互
+              </div>
+              <div class="placeholder-sub">
+                无摄像头也可直接拖拽 / 滚轮 / Shift绘星光
+              </div>
+            </div>
+            <div class="hud-gesture-badge" id="hud-gesture-badge">
+              <span id="gesture-icon">✨</span>
+              <span id="gesture-label">等待手部入镜</span>
+            </div>
+          </div>
+
+          <div class="hud-legend">
+            <div class="legend-chip" data-gesture="OPEN_PALM" title="张开五指：星海爆散 + 移动旋转缩放">
+              <span>🖐️</span><em>星海/旋转</em>
+            </div>
+            <div class="legend-chip" data-gesture="FIST" title="握拳：聚合成圣诞树">
+              <span>✊</span><em>聚合树</em>
+            </div>
+            <div class="legend-chip" data-gesture="PINCH" title="双指捏合：抓取放大拍立得照片">
+              <span>🤏</span><em>捏合看图</em>
+            </div>
+            <div class="legend-chip" data-gesture="POINT" title="单伸食指：凌空星光画笔">
+              <span>☝️</span><em>星光画笔</em>
+            </div>
+            <div class="legend-chip" data-gesture="PEACE" title="比耶：切换 4 套奢华主题配色">
+              <span>✌️</span><em>换配色</em>
+            </div>
+            <div class="legend-chip" data-gesture="THUMBS_UP" title="点赞：盛大烟花秀 + 弹出祝福">
+              <span>👍</span><em>烟花祝福</em>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Focused Polaroid Info Pill -->
+      <div class="focus-pill hidden" id="focus-pill">
+        <span class="focus-pill-star">✦</span>
+        <span id="focus-pill-caption">珍贵回忆</span>
+        <button class="focus-pill-close" id="btn-release-focus">放回圣诞树</button>
+      </div>
+
+      <!-- Celebration Blessing Banner (Triggered by Thumbs Up / Fireworks) -->
+      <div class="blessing-banner hidden" id="blessing-banner">
+        <div class="blessing-ornament">✦ ✦ ✦</div>
+        <div class="blessing-text" id="blessing-text">
+          愿星河长明，圣诞喜乐，所愿皆成真！
+        </div>
+        <div class="blessing-sign" id="blessing-sign">MERRY CHRISTMAS</div>
+      </div>
+
+      <!-- Toast Feedback Notification -->
+      <div class="toast hidden" id="toast"></div>
+
+      <!-- Photo Wall Slide-Up Drawer -->
+      <section class="photo-drawer hidden" id="photo-drawer">
+        <div class="drawer-header">
+          <div class="drawer-title-group">
+            <h3>拍立得照片墙</h3>
+            <span class="drawer-count" id="photo-count">6 / 18 张</span>
+          </div>
+          <div class="drawer-actions">
+            <button class="pill-btn primary" id="btn-upload-photos">
+              ＋ 上传本地照片
+            </button>
+            <button class="pill-btn" id="btn-focus-next">
+              ✨ 抽选放大
+            </button>
+            <button class="pill-btn subtle" id="btn-reset-photos">
+              恢复示例卡片
+            </button>
+            <button class="icon-close-btn" id="btn-close-photos" title="关闭">
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="photo-strip" id="photo-strip"></div>
+        <div class="drawer-tip">
+          提示：点击任意缩略图可立刻放大观赏；也可直接把电脑照片拖进页面，或用「🤏 双指捏合」隔空抓取！
+        </div>
+      </section>
+
+      <!-- Bottom Floating Luxury Command Dock -->
+      <nav class="command-dock" id="command-dock">
+        <button class="dock-btn" id="btn-morph" title="切换圣诞树 / 星海形态 (空格键)">
+          <span class="dock-icon" id="morph-icon">🌌</span>
+          <span class="dock-label" id="morph-label">星海爆散</span>
+        </button>
+
+        <div class="dock-divider"></div>
+
+        <div class="theme-picker" id="theme-picker" title="切换配色主题 (快捷键 T / 比耶手势)">
+          <!-- Swatch buttons populated by JS -->
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <button class="dock-btn" id="btn-fireworks" title="燃放烟花与祝福 (快捷键 F / 点赞手势)">
+          <span class="dock-icon">🎆</span>
+          <span class="dock-label">烟花祝福</span>
+        </button>
+
+        <button class="dock-btn" id="btn-photos" title="管理照片墙与拍立得 (快捷键 P 抽选)">
+          <span class="dock-icon">🖼️</span>
+          <span class="dock-label">照片墙</span>
+        </button>
+
+        <div class="dock-divider"></div>
+
+        <div class="audio-cluster">
+          <button class="dock-btn compact" id="btn-music-play" title="播放/暂停圣诞音乐 (快捷键 M)">
+            <span class="dock-icon" id="music-play-icon">🎵</span>
+            <span class="dock-label" id="music-play-label">音乐</span>
+          </button>
+          <div class="eq-bars" id="eq-bars" aria-hidden="true"></div>
+          <button class="dock-mini-btn" id="btn-music-upload" title="上传本地 MP3/WAV 音乐">
+            ↑
+          </button>
+          <button class="dock-mini-btn" id="btn-music-mute" title="静音 / 取消静音">
+            🔊
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Zen Mode Exit Pill -->
+    <button class="zen-exit-btn hidden" id="btn-zen-exit">
+      显示控制栏 (H)
+    </button>
+
+    <!-- Custom Title & Blessing Editor Modal -->
+    <div class="modal-backdrop hidden" id="editor-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>定制专属标题与圣诞祝福</h3>
+          <button class="icon-close-btn" id="btn-close-editor">×</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label">
+            主标题
+            <input
+              type="text"
+              id="input-title"
+              maxlength="36"
+              placeholder="例如：MERRY CHRISTMAS / 送给最爱的你"
+            />
+          </label>
+          <label class="field-label">
+            副标题文案
+            <input
+              type="text"
+              id="input-subtitle"
+              maxlength="60"
+              placeholder="例如：星光流转 · 隔空挥手，点亮冬日魔法"
+            />
+          </label>
+          <label class="field-label">
+            烟花彩蛋祝福语（点赞 👍 或点击烟花时弹出）
+            <textarea
+              id="input-blessing"
+              rows="3"
+              maxlength="120"
+              placeholder="输入你想展示的圣诞祝福语…"
+            ></textarea>
+          </label>
+          <label class="field-label">
+            祝福署名
+            <input
+              type="text"
+              id="input-sign"
+              maxlength="30"
+              placeholder="例如：WINTER 2026 · WITH LOVE"
+            />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="pill-btn subtle" id="btn-reset-text">恢复默认</button>
+          <button class="pill-btn primary" id="btn-save-text">保存并生效</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gesture & Shortcut Guide Modal -->
+    <div class="modal-backdrop hidden" id="guide-modal">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h3>AI 手势与交互指南</h3>
+          <button class="icon-close-btn" id="btn-close-guide">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="guide-grid">
+            <div class="guide-item">
+              <div class="guide-emoji">🖐️</div>
+              <div>
+                <strong>张开五指 · 星海爆散 & 旋转</strong>
+                <p>粒子与挂饰化作漫天银河；移动手掌可 360° 环绕旋转，前后移动可缩放远近。</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <div class="guide-emoji">✊</div>
+              <div>
+                <strong>握紧拳头 · 聚合成圣诞树</strong>
+                <p>满天星尘与彩球瞬间回旋汇聚，重塑奢华 3D 圣诞树。</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <div class="guide-emoji">🤏</div>
+              <div>
+                <strong>双指捏合 · 抓取放大照片</strong>
+                <p>拇指与食指轻捏，将最近的拍立得回忆抽到眼前欣赏；松开即可放回。</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <div class="guide-emoji">☝️</div>
+              <div>
+                <strong>单伸食指 · 凌空星光画笔</strong>
+                <p>指尖在空中划出璀璨流动的星尘光带，仿佛挥舞魔法仙女棒。</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <div class="guide-emoji">✌️</div>
+              <div>
+                <strong>比耶手势 · 切换灯光配色</strong>
+                <p>一键轮换「皇室金红 / 极光冰雪 / 玫瑰香槟 / 赛博霓虹」4 套奢华主题。</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <div class="guide-emoji">👍</div>
+              <div>
+                <strong>竖起大拇指 · 烟花与祝福</strong>
+                <p>在夜空中绽放多层绚丽烟花，并弹出你的专属圣诞祝福卡片。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="shortcut-strip">
+            <span><strong>鼠标 / 快捷键：</strong></span>
+            <span>拖拽旋转</span>
+            <span>滚轮缩放</span>
+            <span>单击照片放大</span>
+            <span>双击或 <kbd>Space</kbd> 切换星海</span>
+            <span><kbd>Shift</kbd>+拖拽 绘星光</span>
+            <span><kbd>F</kbd> 烟花</span>
+            <span><kbd>T</kbd> 换配色</span>
+            <span><kbd>M</kbd> 音乐</span>
+            <span><kbd>H</kbd> 纯净模式</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="pill-btn primary" id="btn-ok-guide">开始体验 ✨</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

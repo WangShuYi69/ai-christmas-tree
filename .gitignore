@@ -1,0 +1,6 @@
+node_modules
+dist
+public/mediapipe/wasm
+pvz-game
+.DS_Store
+*.local
