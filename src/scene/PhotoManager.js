@@ -176,6 +176,8 @@ export class PhotoManager {
       treeQuat: new THREE.Quaternion(),
       galaxyPos: new THREE.Vector3(),
       galaxyQuat: new THREE.Quaternion(),
+      heartPos: new THREE.Vector3(),
+      heartQuat: new THREE.Quaternion(),
       seed: Math.random() * Math.PI * 2,
       baseScale: 0.72,
     };
@@ -231,6 +233,20 @@ export class PhotoManager {
       dummy.rotateY(Math.PI);
       item.galaxyQuat.copy(dummy.quaternion);
 
+      // Heart mode slot: romantic luminous halo orbiting around the beating 3D Heart
+      const angleHeart = (index / count) * Math.PI * 2 + 0.4;
+      const radiusHeart = 7.4 + (index % 2) * 1.1;
+      const yHeart = Math.sin(angleHeart * 2.0) * 1.6 + 0.6;
+      item.heartPos.set(
+        Math.cos(angleHeart) * radiusHeart,
+        yHeart,
+        Math.sin(angleHeart) * radiusHeart
+      );
+      dummy.position.copy(item.heartPos);
+      dummy.lookAt(0, yHeart * 0.5, 0);
+      dummy.rotateY(Math.PI);
+      item.heartQuat.copy(dummy.quaternion);
+
       // Snap freshly added items to initial position
       if (item.mesh.position.lengthSq() === 0) {
         item.mesh.position.copy(item.treePos);
@@ -261,9 +277,31 @@ export class PhotoManager {
 
   focusNext() {
     if (this.items.length === 0) return;
+    if (this.focusedId !== null) {
+      const idx = this.items.findIndex((it) => it.id === this.focusedId);
+      const nextIdx = (idx + 1) % this.items.length;
+      this.focusCycleIndex = nextIdx;
+      this.setFocused(this.items[nextIdx].id);
+      return;
+    }
     const item = this.items[this.focusCycleIndex % this.items.length];
     this.focusCycleIndex = (this.focusCycleIndex + 1) % this.items.length;
     this.setFocused(item.id);
+  }
+
+  focusPrev() {
+    if (this.items.length === 0) return;
+    if (this.focusedId !== null) {
+      const idx = this.items.findIndex((it) => it.id === this.focusedId);
+      const prevIdx = (idx - 1 + this.items.length) % this.items.length;
+      this.focusCycleIndex = prevIdx;
+      this.setFocused(this.items[prevIdx].id);
+      return;
+    }
+    const prevIdx =
+      (this.focusCycleIndex - 1 + this.items.length) % this.items.length;
+    this.focusCycleIndex = prevIdx;
+    this.setFocused(this.items[prevIdx].id);
   }
 
   focusNearestToScreen(ndcX, ndcY, camera) {
@@ -331,10 +369,21 @@ export class PhotoManager {
     }
   }
 
-  update(dt, elapsedTime, morphProgress, camera, parallaxX = 0, parallaxY = 0) {
+  update(
+    dt,
+    elapsedTime,
+    morphProgress,
+    heartProgress,
+    camera,
+    parallaxX = 0,
+    parallaxY = 0
+  ) {
     const smoothMorph = morphProgress * morphProgress * (3 - 2 * morphProgress);
+    const smoothHeart = heartProgress * heartProgress * (3 - 2 * heartProgress);
     const invParentMatrix = this.tempMatrix.copy(this.group.matrixWorld).invert();
     const lerpFactor = 1 - Math.exp(-dt * 7.5);
+    const tmpPos2 = new THREE.Vector3();
+    const tmpQuat2 = new THREE.Quaternion();
 
     for (const item of this.items) {
       const isFocused = item.id === this.focusedId;
@@ -372,16 +421,16 @@ export class PhotoManager {
         item.frameMat.emissiveIntensity +=
           (1.25 - item.frameMat.emissiveIntensity) * lerpFactor;
       } else {
-        // Interpolate smoothly between Tree slot & Galaxy slot
-        this.tempTargetPos.lerpVectors(item.treePos, item.galaxyPos, smoothMorph);
-        const bob = Math.sin(elapsedTime * 1.35 + item.seed) * (0.08 + smoothMorph * 0.16);
+        // Interpolate smoothly between Tree, Galaxy, and Heart slots
+        tmpPos2.lerpVectors(item.treePos, item.galaxyPos, smoothMorph);
+        this.tempTargetPos.lerpVectors(tmpPos2, item.heartPos, smoothHeart);
+        const bob =
+          Math.sin(elapsedTime * 1.35 + item.seed) *
+          (0.08 + Math.max(smoothMorph, smoothHeart) * 0.16);
         this.tempTargetPos.y += bob;
 
-        this.tempTargetQuat.slerpQuaternions(
-          item.treeQuat,
-          item.galaxyQuat,
-          smoothMorph
-        );
+        tmpQuat2.slerpQuaternions(item.treeQuat, item.galaxyQuat, smoothMorph);
+        this.tempTargetQuat.slerpQuaternions(tmpQuat2, item.heartQuat, smoothHeart);
 
         // Gentle wind sway when hanging on tree
         this.tempEuler.set(
@@ -395,7 +444,8 @@ export class PhotoManager {
         item.mesh.position.lerp(this.tempTargetPos, lerpFactor);
         item.mesh.quaternion.slerp(this.tempTargetQuat, lerpFactor);
 
-        const targetScale = item.baseScale * (1 + smoothMorph * 0.28);
+        const targetScale =
+          item.baseScale * (1 + Math.max(smoothMorph, smoothHeart) * 0.25);
         item.mesh.scale.lerp(
           this.tempVec.set(targetScale, targetScale, targetScale),
           lerpFactor

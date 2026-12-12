@@ -113,6 +113,47 @@ export function createStarHaloTexture(size = 256) {
   return texture;
 }
 
+export function createCandyCaneTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#f5efe6';
+  ctx.fillRect(0, 0, 128, 128);
+
+  // Diagonal classic peppermint red + gold micro-stripe
+  ctx.fillStyle = '#d11f35';
+  for (let i = -128; i < 256; i += 32) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + 15, 0);
+    ctx.lineTo(i + 143, 128);
+    ctx.lineTo(i + 128, 128);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle luxury gold accent thread along stripe edge
+    ctx.fillStyle = '#e5bc5b';
+    ctx.beginPath();
+    ctx.moveTo(i + 15, 0);
+    ctx.lineTo(i + 18, 0);
+    ctx.lineTo(i + 146, 128);
+    ctx.lineTo(i + 143, 128);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d11f35';
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 1);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 const DEFAULT_CARDS = [
   {
     title: 'STARLIGHT WISH',

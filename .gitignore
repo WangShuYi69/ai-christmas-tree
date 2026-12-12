@@ -2,5 +2,7 @@ node_modules
 dist
 public/mediapipe/wasm
 pvz-game
+水墨画卷
+魔法水晶球
 .DS_Store
 *.local

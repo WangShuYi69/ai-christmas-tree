@@ -308,6 +308,26 @@ export class AudioEngine {
     });
   }
 
+  playWishArpeggio() {
+    if (this.isMuted) return;
+    this.ensureContext();
+    const now = this.ctx.currentTime;
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66, 1567.98];
+    notes.forEach((f, idx) => {
+      this.scheduleBellNote(f, now + idx * 0.075, 0.72);
+    });
+  }
+
+  playHeartChime() {
+    if (this.isMuted) return;
+    this.ensureContext();
+    const now = this.ctx.currentTime;
+    const notes = [440.0, 554.37, 659.25, 880.0, 1108.73];
+    notes.forEach((f, idx) => {
+      this.scheduleBellNote(f, now + idx * 0.06, 0.65);
+    });
+  }
+
   playFireworkPop() {
     if (this.isMuted || !this.ctx) return;
     const now = this.ctx.currentTime;

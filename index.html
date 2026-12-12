@@ -37,7 +37,7 @@
       <div class="drop-box">
         <div class="drop-icon">🖼️</div>
         <div class="drop-title">松开鼠标，将照片化作发光拍立得挂上圣诞树</div>
-        <div class="drop-sub">支持一次拖入多张 JPG / PNG / WebP 图片</div>
+        <div class="drop-sub">支持一次拖入多张 JPG / PNG / WebP 图片或 MP3 音乐</div>
       </div>
     </div>
 
@@ -49,7 +49,7 @@
           <span class="status-dot"></span>
           <span id="mode-pill-text">圣诞树形态</span>
         </div>
-        <button class="icon-btn" id="btn-guide" title="手势与操作图鉴">
+        <button class="icon-btn" id="btn-guide" title="单/双手势与快捷键图鉴">
           <span>?</span>
         </button>
         <button class="icon-btn" id="btn-zen" title="纯净观赏模式 (快捷键 H)">
@@ -64,13 +64,13 @@
           <button
             class="hero-edit-btn"
             id="btn-edit-text"
-            title="自定义标题与圣诞祝福语"
+            title="自定义标题与随机祝福语池"
           >
             ✎
           </button>
         </div>
         <p id="hero-subtitle" class="hero-subtitle">
-          星光流转 · 隔空挥手，点亮属于你的冬日魔法
+          星光流转 · 单手挥洒魔法，双手点亮星河
         </p>
       </header>
 
@@ -79,7 +79,7 @@
         <div class="hud-header">
           <div class="hud-title-wrap">
             <span class="hud-live-dot" id="camera-dot"></span>
-            <span class="hud-title">AI 手势追踪</span>
+            <span class="hud-title">AI 双手追踪</span>
           </div>
           <div class="hud-actions">
             <button class="hud-cam-btn" id="btn-camera">开启摄像头</button>
@@ -97,12 +97,12 @@
           <div class="hud-video-frame">
             <canvas id="hud-canvas" width="320" height="220"></canvas>
             <div class="hud-video-placeholder" id="hud-placeholder">
-              <div class="placeholder-icon">🖐️</div>
+              <div class="placeholder-icon">🖐️🫶</div>
               <div class="placeholder-text" id="hud-status-text">
-                点击「开启摄像头」体验隔空交互
+                点击「开启摄像头」解锁单/双手魔法
               </div>
               <div class="placeholder-sub">
-                无摄像头也可直接拖拽 / 滚轮 / Shift绘星光
+                无摄像头也可直接点击底部按钮或拖拽把玩
               </div>
             </div>
             <div class="hud-gesture-badge" id="hud-gesture-badge">
@@ -111,15 +111,25 @@
             </div>
           </div>
 
-          <div class="hud-legend">
+          <!-- Compact Legend Tabs: Single Hand vs Two Hands -->
+          <div class="hud-legend-tabs">
+            <button class="hud-tab active" data-tab="single" id="tab-single">
+              单手魔法
+            </button>
+            <button class="hud-tab" data-tab="double" id="tab-double">
+              双手合技 ✨
+            </button>
+          </div>
+
+          <div class="hud-legend" id="legend-single">
             <div class="legend-chip" data-gesture="OPEN_PALM" title="张开五指：星海爆散 + 移动旋转缩放">
               <span>🖐️</span><em>星海/旋转</em>
             </div>
             <div class="legend-chip" data-gesture="FIST" title="握拳：聚合成圣诞树">
               <span>✊</span><em>聚合树</em>
             </div>
-            <div class="legend-chip" data-gesture="PINCH" title="双指捏合：抓取放大拍立得照片">
-              <span>🤏</span><em>捏合看图</em>
+            <div class="legend-chip" data-gesture="PINCH" title="双指捏合：抓取放大拍立得照片（挥手可切图）">
+              <span>🤏</span><em>捏合/挥切</em>
             </div>
             <div class="legend-chip" data-gesture="POINT" title="单伸食指：凌空星光画笔">
               <span>☝️</span><em>星光画笔</em>
@@ -127,27 +137,48 @@
             <div class="legend-chip" data-gesture="PEACE" title="比耶：切换 4 套奢华主题配色">
               <span>✌️</span><em>换配色</em>
             </div>
-            <div class="legend-chip" data-gesture="THUMBS_UP" title="点赞：盛大烟花秀 + 弹出祝福">
+            <div class="legend-chip" data-gesture="THUMBS_UP" title="点赞：随机花式烟花 + 随机祝福">
               <span>👍</span><em>烟花祝福</em>
+            </div>
+            <div class="legend-chip span-3" data-gesture="ILY" title="爱你/摇滚手势（食指+小指）：开关极光流光瀑布灯光秀">
+              <span>🤟</span><em>爱你手势 · 极光瀑布灯光秀</em>
+            </div>
+          </div>
+
+          <div class="hud-legend double hidden" id="legend-double">
+            <div class="legend-chip wide" data-gesture="TWO_HAND_HEART" title="双手比心：圣诞树变形为 3D 跳动星光爱心">
+              <span>🫶</span>
+              <div><strong>双手比心</strong><em>3D 跳动星光爱心</em></div>
+            </div>
+            <div class="legend-chip wide" data-gesture="TWO_HAND_PRAY" title="双手合十许愿：漫天 3D 流星雨 + 树心金波">
+              <span>🙏</span>
+              <div><strong>双手合十</strong><em>许愿流星雨 + 金波</em></div>
+            </div>
+            <div class="legend-chip wide" data-gesture="TWO_HAND_SCALE" title="双手拉开缩放、倾斜掀起雪漩涡、举高雪花时间倒流">
+              <span>🙌</span>
+              <div><strong>双手控场</strong><em>缩放 / 雪漩涡 / 倒流</em></div>
             </div>
           </div>
         </div>
       </aside>
 
-      <!-- Focused Polaroid Info Pill -->
+      <!-- Focused Polaroid Info Pill (with Prev / Next arrows mirroring Swipe Left/Right) -->
       <div class="focus-pill hidden" id="focus-pill">
+        <button class="focus-nav-btn" id="btn-focus-prev" title="上一张回忆 (👋 向右挥手)">◀</button>
         <span class="focus-pill-star">✦</span>
         <span id="focus-pill-caption">珍贵回忆</span>
+        <button class="focus-nav-btn" id="btn-focus-next-inline" title="下一张回忆 (👋 向左挥手)">▶</button>
         <button class="focus-pill-close" id="btn-release-focus">放回圣诞树</button>
       </div>
 
-      <!-- Celebration Blessing Banner (Triggered by Thumbs Up / Fireworks) -->
+      <!-- Celebration Blessing Banner (Random Multi-Style Cards + Random Blessings) -->
       <div class="blessing-banner hidden" id="blessing-banner">
-        <div class="blessing-ornament">✦ ✦ ✦</div>
+        <div class="blessing-ornament" id="blessing-ornament">✦ ✦ ✦</div>
         <div class="blessing-text" id="blessing-text">
           愿星河长明，圣诞喜乐，所愿皆成真！
         </div>
-        <div class="blessing-sign" id="blessing-sign">MERRY CHRISTMAS</div>
+        <div class="blessing-meta" id="blessing-meta"></div>
+        <div class="blessing-sign" id="blessing-sign">WINTER MAGIC · 2026</div>
       </div>
 
       <!-- Toast Feedback Notification -->
@@ -177,31 +208,49 @@
         </div>
         <div class="photo-strip" id="photo-strip"></div>
         <div class="drawer-tip">
-          提示：点击任意缩略图可立刻放大观赏；也可直接把电脑照片拖进页面，或用「🤏 双指捏合」隔空抓取！
+          提示：点击任意缩略图放大；放大时可用「👋 左右轻挥」隔空切换上下张，或「🤏 双指捏合」抓取回忆！
         </div>
       </section>
 
       <!-- Bottom Floating Luxury Command Dock -->
       <nav class="command-dock" id="command-dock">
-        <button class="dock-btn" id="btn-morph" title="切换圣诞树 / 星海形态 (空格键)">
+        <button class="dock-btn" id="btn-morph" title="切换圣诞树 / 星海形态 (空格键 / 🖐️✊)">
           <span class="dock-icon" id="morph-icon">🌌</span>
-          <span class="dock-label" id="morph-label">星海爆散</span>
+          <span class="dock-label" id="morph-label">星海</span>
+        </button>
+
+        <button class="dock-btn" id="btn-heart" title="变形为 3D 跳动星光爱心 (快捷键 L / 🫶 双手比心)">
+          <span class="dock-icon">💖</span>
+          <span class="dock-label">爱心</span>
         </button>
 
         <div class="dock-divider"></div>
 
-        <div class="theme-picker" id="theme-picker" title="切换配色主题 (快捷键 T / 比耶手势)">
-          <!-- Swatch buttons populated by JS -->
-        </div>
+        <div class="theme-picker" id="theme-picker" title="切换配色主题 (快捷键 T / ✌️ 比耶)"></div>
 
         <div class="dock-divider"></div>
 
-        <button class="dock-btn" id="btn-fireworks" title="燃放烟花与祝福 (快捷键 F / 点赞手势)">
+        <button class="dock-btn" id="btn-fireworks" title="7 种随机花式烟花 + 随机祝福 (快捷键 F / 👍 点赞)">
           <span class="dock-icon">🎆</span>
-          <span class="dock-label">烟花祝福</span>
+          <span class="dock-label">烟花</span>
         </button>
 
-        <button class="dock-btn" id="btn-photos" title="管理照片墙与拍立得 (快捷键 P 抽选)">
+        <button class="dock-btn" id="btn-meteor" title="许愿流星雨 + 树心金波 (快捷键 S / 🙏 双手合十)">
+          <span class="dock-icon">🌠</span>
+          <span class="dock-label">流星雨</span>
+        </button>
+
+        <button class="dock-btn" id="btn-lightshow" title="极光流光瀑布灯光秀 (快捷键 D / 🤟 爱你手势)">
+          <span class="dock-icon">🌈</span>
+          <span class="dock-label">灯光秀</span>
+        </button>
+
+        <button class="dock-btn" id="btn-snow" title="切换雪花魔法：飘雪 / 漩涡 / 时间倒流 (快捷键 N / 🙌 双手)">
+          <span class="dock-icon" id="snow-icon">❄️</span>
+          <span class="dock-label" id="snow-label">飘雪</span>
+        </button>
+
+        <button class="dock-btn" id="btn-photos" title="管理拍立得照片墙 (快捷键 P 抽选)">
           <span class="dock-icon">🖼️</span>
           <span class="dock-label">照片墙</span>
         </button>
@@ -229,11 +278,11 @@
       显示控制栏 (H)
     </button>
 
-    <!-- Custom Title & Blessing Editor Modal -->
+    <!-- Custom Title & Multi-Blessing Editor Modal -->
     <div class="modal-backdrop hidden" id="editor-modal">
       <div class="modal-card">
         <div class="modal-header">
-          <h3>定制专属标题与圣诞祝福</h3>
+          <h3>定制专属标题与随机祝福语池</h3>
           <button class="icon-close-btn" id="btn-close-editor">×</button>
         </div>
         <div class="modal-body">
@@ -252,16 +301,15 @@
               type="text"
               id="input-subtitle"
               maxlength="60"
-              placeholder="例如：星光流转 · 隔空挥手，点亮冬日魔法"
+              placeholder="例如：星光流转 · 单手挥洒魔法，双手点亮星河"
             />
           </label>
           <label class="field-label">
-            烟花彩蛋祝福语（点赞 👍 或点击烟花时弹出）
+            随机祝福语池（每行一条，点赞 👍 或放烟花时随机不重复展示）
             <textarea
               id="input-blessing"
-              rows="3"
-              maxlength="120"
-              placeholder="输入你想展示的圣诞祝福语…"
+              rows="5"
+              placeholder="每行输入一条圣诞祝福语…"
             ></textarea>
           </label>
           <label class="field-label">
@@ -270,12 +318,12 @@
               type="text"
               id="input-sign"
               maxlength="30"
-              placeholder="例如：WINTER 2026 · WITH LOVE"
+              placeholder="例如：WINTER MAGIC · 2026"
             />
           </label>
         </div>
         <div class="modal-footer">
-          <button class="pill-btn subtle" id="btn-reset-text">恢复默认</button>
+          <button class="pill-btn subtle" id="btn-reset-text">恢复默认 12 条祝福</button>
           <button class="pill-btn primary" id="btn-save-text">保存并生效</button>
         </div>
       </div>
@@ -285,64 +333,92 @@
     <div class="modal-backdrop hidden" id="guide-modal">
       <div class="modal-card wide">
         <div class="modal-header">
-          <h3>AI 手势与交互指南</h3>
+          <h3>AI 单 / 双手势魔法全图鉴</h3>
           <button class="icon-close-btn" id="btn-close-guide">×</button>
         </div>
         <div class="modal-body">
+          <div class="guide-section-title">✨ 双手合技魔法（镜头前伸出双手）</div>
+          <div class="guide-grid triple">
+            <div class="guide-item highlight">
+              <div class="guide-emoji">🫶</div>
+              <div>
+                <strong>双手比心 · 3D 跳动爱心</strong>
+                <p>整棵树与挂饰丝滑化作璀璨跳动的立体星光爱心，握拳随时变回圣诞树。</p>
+              </div>
+            </div>
+            <div class="guide-item highlight">
+              <div class="guide-emoji">🙏</div>
+              <div>
+                <strong>双手合十 · 许愿流星雨</strong>
+                <p>夜空划过 3D 璀璨流星雨，同时树心自下而上涌起金色许愿光波点亮星顶。</p>
+              </div>
+            </div>
+            <div class="guide-item highlight">
+              <div class="guide-emoji">🙌</div>
+              <div>
+                <strong>双手控场 · 缩放 & 雪魔法</strong>
+                <p>双掌拉开/合拢全息缩放；一高一低掀起雪花漩涡；高举双掌触发雪花时间倒流！</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-section-title">🖐️ 单手经典与进阶手势</div>
           <div class="guide-grid">
             <div class="guide-item">
-              <div class="guide-emoji">🖐️</div>
+              <div class="guide-emoji">🖐️✊</div>
               <div>
-                <strong>张开五指 · 星海爆散 & 旋转</strong>
-                <p>粒子与挂饰化作漫天银河；移动手掌可 360° 环绕旋转，前后移动可缩放远近。</p>
+                <strong>张掌星海 / 握拳聚合</strong>
+                <p>张开五指爆散星海并移动 360° 旋转缩放；握拳瞬间重塑圣诞树。</p>
               </div>
             </div>
             <div class="guide-item">
-              <div class="guide-emoji">✊</div>
+              <div class="guide-emoji">🤏👋</div>
               <div>
-                <strong>握紧拳头 · 聚合成圣诞树</strong>
-                <p>满天星尘与彩球瞬间回旋汇聚，重塑奢华 3D 圣诞树。</p>
-              </div>
-            </div>
-            <div class="guide-item">
-              <div class="guide-emoji">🤏</div>
-              <div>
-                <strong>双指捏合 · 抓取放大照片</strong>
-                <p>拇指与食指轻捏，将最近的拍立得回忆抽到眼前欣赏；松开即可放回。</p>
+                <strong>捏合看照片 / 左右轻挥切图</strong>
+                <p>双指轻捏把拍立得抽到眼前；放大时单手左右轻挥即可隔空翻阅上/下一张。</p>
               </div>
             </div>
             <div class="guide-item">
               <div class="guide-emoji">☝️</div>
               <div>
-                <strong>单伸食指 · 凌空星光画笔</strong>
-                <p>指尖在空中划出璀璨流动的星尘光带，仿佛挥舞魔法仙女棒。</p>
+                <strong>单伸食指 · 星光画笔</strong>
+                <p>指尖在空中划出璀璨流动的 3D 星尘光带。</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <div class="guide-emoji">🤟</div>
+              <div>
+                <strong>爱你/摇滚手势 · 极光灯光秀</strong>
+                <p>伸出食指与小指，开启彩灯自上而下波浪扫描的极光流光瀑布秀。</p>
               </div>
             </div>
             <div class="guide-item">
               <div class="guide-emoji">✌️</div>
               <div>
-                <strong>比耶手势 · 切换灯光配色</strong>
-                <p>一键轮换「皇室金红 / 极光冰雪 / 玫瑰香槟 / 赛博霓虹」4 套奢华主题。</p>
+                <strong>比耶手势 · 切换主题配色</strong>
+                <p>一键轮换 4 套奢华圣诞灯效配色。</p>
               </div>
             </div>
             <div class="guide-item">
               <div class="guide-emoji">👍</div>
               <div>
-                <strong>竖起大拇指 · 烟花与祝福</strong>
-                <p>在夜空中绽放多层绚丽烟花，并弹出你的专属圣诞祝福卡片。</p>
+                <strong>竖起大拇指 · 7 种花式烟花与祝福</strong>
+                <p>随机燃放爱心、五芒星、垂柳、土星环等 7 种花式烟花并轮播多条祝福卡。</p>
               </div>
             </div>
           </div>
 
           <div class="shortcut-strip">
-            <span><strong>鼠标 / 快捷键：</strong></span>
-            <span>拖拽旋转</span>
-            <span>滚轮缩放</span>
-            <span>单击照片放大</span>
-            <span>双击或 <kbd>Space</kbd> 切换星海</span>
-            <span><kbd>Shift</kbd>+拖拽 绘星光</span>
-            <span><kbd>F</kbd> 烟花</span>
+            <span><strong>快捷键：</strong></span>
+            <span><kbd>Space</kbd> 星海</span>
+            <span><kbd>L</kbd> 爱心</span>
+            <span><kbd>F</kbd> 烟花祝福</span>
+            <span><kbd>S</kbd> 流星雨</span>
+            <span><kbd>D</kbd> 灯光秀</span>
+            <span><kbd>N</kbd> 雪花魔法</span>
             <span><kbd>T</kbd> 换配色</span>
+            <span><kbd>P</kbd> 抽选照片</span>
+            <span><kbd>←/→</kbd> 切照片</span>
             <span><kbd>M</kbd> 音乐</span>
             <span><kbd>H</kbd> 纯净模式</span>
           </div>
